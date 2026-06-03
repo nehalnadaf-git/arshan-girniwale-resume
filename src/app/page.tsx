@@ -16,7 +16,12 @@ function App() {
   const lenisRef = useLenis();
 
   const handleGoToTop = useCallback(() => {
-    lenisRef.current?.scrollTo(0, { duration: 1.5 });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.5 });
+    } else {
+      // Lenis is disabled on touch/mobile — fall back to native smooth scroll
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, [lenisRef]);
 
   return (
