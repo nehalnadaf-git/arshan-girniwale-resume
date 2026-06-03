@@ -42,6 +42,7 @@ function TodoList({
         backgroundColor: '#FDFBF7',
         width: mobile ? '170px' : '200px',
         boxShadow: '0 4px 20px rgba(42,37,34,0.08), 0 1px 4px rgba(42,37,34,0.04)',
+        opacity: todoRef ? 0 : undefined,
       }}
     >
       <div className={`absolute left-0 ${mobile ? 'top-3 bottom-3' : 'top-4 bottom-4'} w-3 flex flex-col justify-around`}>
@@ -102,6 +103,7 @@ function FolderGrid({
         backgroundColor: '#FDFBF7',
         width: mobile ? '180px' : '220px',
         boxShadow: '0 4px 20px rgba(42,37,34,0.08), 0 1px 4px rgba(42,37,34,0.04)',
+        opacity: folderRef ? 0 : undefined,
       }}
     >
       <div className={`flex items-center gap-1.5 ${mobile ? 'px-2.5 py-1.5' : 'px-3 py-2'}`} style={{ backgroundColor: '#E8E4DE' }}>
@@ -168,7 +170,7 @@ function LocationStamp({
   }, []);
 
   return (
-    <div ref={stampRef} className="relative" style={{ width: mobile ? '130px' : '160px' }}>
+    <div ref={stampRef} className="relative" style={{ width: mobile ? '130px' : '160px', opacity: stampRef ? 0 : undefined }}>
       <div className={`flex items-center gap-1 ${mobile ? 'mb-1.5 justify-end' : 'mb-2'}`}>
         <span className={mobile ? 'text-xs' : 'text-sm'} style={{ color: '#6B6560', fontFamily: "'Caveat', cursive" }}>
           Where am i from?
@@ -241,7 +243,7 @@ function StickyNote({
   mobile?: boolean;
 }) {
   return (
-    <div ref={noteRef} className="relative" style={{ width: mobile ? '155px' : '180px' }}>
+    <div ref={noteRef} className="relative" style={{ width: mobile ? '155px' : '180px', opacity: noteRef ? 0 : undefined }}>
       <div className={`absolute ${mobile ? '-top-2.5 right-5' : '-top-3 right-6'} z-10`}>
         <svg width={mobile ? '10' : '12'} height={mobile ? '24' : '30'} viewBox="0 0 12 30" fill="none">
           <path d="M3 8C3 5 5 3 8 3C11 3 11 6 11 8V22C11 25 9 27 6 27C3 27 1 25 1 22V10" stroke="#B5B0A8" strokeWidth="2" fill="none" strokeLinecap="round" />
@@ -276,7 +278,7 @@ function IDCardBadge({
     <div
       ref={badgeRef}
       className="relative flex flex-col items-center"
-      style={{ transformOrigin: 'top center' }}
+      style={{ transformOrigin: 'top center', opacity: 0 }}
     >
       {/* Lanyard Strap — extends upward to infinity */}
       <div
@@ -345,7 +347,7 @@ function IDCardBadge({
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border-2 text-xs uppercase tracking-wider font-semibold transition-all duration-200"
                 style={{ borderColor: '#E8732E', color: '#E8732E' }}
               >
-                Download resume <Download className="w-3.5 h-3.5" />
+                Resume <Download className="w-3.5 h-3.5" />
               </a>
             </div>
           )}
@@ -423,10 +425,11 @@ export default function HeroSection() {
 
       // ── Desktop widgets stagger in (targets the component inner divs) ──
       const desktopWidgets = [todoRef.current, folderRef.current, stampRef.current, noteRef.current].filter(Boolean);
-      gsap.from(desktopWidgets, {
-        opacity: 0,
-        y: 40,
-        scale: 0.9,
+      gsap.set(desktopWidgets, { y: 40, scale: 0.9 });
+      gsap.to(desktopWidgets, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
         duration: 0.8,
         ease: 'back.out(1.4)',
         stagger: 0.15,
@@ -440,10 +443,11 @@ export default function HeroSection() {
         mobileFolderWrapRef.current,
         mobileNoteWrapRef.current,
       ].filter(Boolean);
-      gsap.from(mobileWidgets, {
-        opacity: 0,
-        y: 35,
-        scale: 0.88,
+      gsap.set(mobileWidgets, { y: 35, scale: 0.88 });
+      gsap.to(mobileWidgets, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
         duration: 0.75,
         ease: 'back.out(1.4)',
         stagger: 0.12,
@@ -465,19 +469,19 @@ export default function HeroSection() {
       <div className="lg:hidden relative z-20 w-full mx-auto px-4">
         <div className="relative mx-auto" style={{ minHeight: '740px', maxWidth: '420px' }}>
           {/* Each wrapper div carries its own ref so GSAP animates the actual visible element */}
-          <div ref={mobileTodoWrapRef} className="absolute z-[5]" style={{ top: '15px', left: '0px', transform: 'rotate(-7deg)' }}>
+          <div ref={mobileTodoWrapRef} className="absolute z-[5]" style={{ top: '15px', left: '0px', transform: 'rotate(-7deg)', opacity: 0 }}>
             <TodoList mobile />
           </div>
-          <div ref={mobileStampWrapRef} className="absolute z-[5]" style={{ top: '8px', right: '0px', transform: 'rotate(3deg)' }}>
+          <div ref={mobileStampWrapRef} className="absolute z-[5]" style={{ top: '8px', right: '0px', transform: 'rotate(3deg)', opacity: 0 }}>
             <LocationStamp mobile />
           </div>
           <div className="absolute z-[15]" style={{ top: '125px', left: '50%', transform: 'translateX(-50%)' }}>
             <IDCardBadge badgeRef={mobileBadgeRef} mobile />
           </div>
-          <div ref={mobileFolderWrapRef} className="absolute z-[5]" style={{ bottom: '50px', left: '0px', transform: 'rotate(-3deg)' }}>
+          <div ref={mobileFolderWrapRef} className="absolute z-[5]" style={{ bottom: '50px', left: '0px', transform: 'rotate(-3deg)', opacity: 0 }}>
             <FolderGrid mobile />
           </div>
-          <div ref={mobileNoteWrapRef} className="absolute z-[5]" style={{ bottom: '45px', right: '0px', transform: 'rotate(3deg)' }}>
+          <div ref={mobileNoteWrapRef} className="absolute z-[5]" style={{ bottom: '45px', right: '0px', transform: 'rotate(3deg)', opacity: 0 }}>
             <StickyNote mobile />
           </div>
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-[20]">
@@ -488,20 +492,11 @@ export default function HeroSection() {
               className="inline-flex items-center gap-2 px-5 py-2 rounded-lg border-2 text-[10px] uppercase tracking-wider font-semibold transition-all duration-200"
               style={{ borderColor: '#E8732E', color: '#E8732E', backgroundColor: '#FDFBF7' }}
             >
-              Download resume <Download className="w-3 h-3" />
+              Resume <Download className="w-3 h-3" />
             </a>
           </div>
         </div>
-        <div className="flex flex-col items-center gap-1.5 pt-5 pb-2 animate-scroll-badge-float">
-          <div className="flex items-center gap-1.5">
-            <div style={{ width: '6px', height: '6px', backgroundColor: '#E8732E', transform: 'rotate(45deg)' }} />
-            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#E8732E' }}>Scroll Down</span>
-            <div style={{ width: '6px', height: '6px', backgroundColor: '#E8732E', transform: 'rotate(45deg)' }} />
-          </div>
-          <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
-            <path d="M1 1L8 8L15 1" stroke="#E8732E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
+
       </div>
 
       {/* ═══════════════════════════════════════════════
@@ -521,17 +516,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll indicator — desktop only */}
-      <div className="hidden lg:flex absolute bottom-6 left-1/2 -translate-x-1/2 z-30 flex-col items-center gap-1.5 animate-scroll-badge-float">
-        <div className="flex items-center gap-1.5">
-          <div style={{ width: '6px', height: '6px', backgroundColor: '#E8732E', transform: 'rotate(45deg)' }} />
-          <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#E8732E' }}>Scroll Down</span>
-          <div style={{ width: '6px', height: '6px', backgroundColor: '#E8732E', transform: 'rotate(45deg)' }} />
-        </div>
-        <svg width="16" height="10" viewBox="0 0 16 10" fill="none">
-          <path d="M1 1L8 8L15 1" stroke="#E8732E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </div>
+
     </section>
   );
 }
