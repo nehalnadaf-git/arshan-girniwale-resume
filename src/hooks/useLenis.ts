@@ -12,8 +12,8 @@ export function useLenis() {
 
   useEffect(() => {
     const lenis = new Lenis({
-      lerp: 0.1,
-      duration: 1.2,
+      lerp: 0.075,
+      duration: 1.4,
     });
 
     lenisRef.current = lenis;

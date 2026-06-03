@@ -104,30 +104,32 @@ export default function LogoMarquee() {
   useEffect(() => {
     if (!sectionRef.current) return;
     const ctx = gsap.context(() => {
-      /* Section fades + slides up */
+      /* Section fades + slides up with scale */
       gsap.from(sectionRef.current!, {
         opacity: 0,
-        y: 30,
-        duration: 0.6,
-        ease: 'power2.out',
+        y: 50,
+        scale: 0.97,
+        duration: 0.9,
+        ease: 'power3.out',
         scrollTrigger: {
           trigger: sectionRef.current!,
-          start: 'top 90%',
+          start: 'top 92%',
           toggleActions: 'play none none none',
         },
       });
 
-      /* Logos stagger in from below inside the track */
+      /* Logos stagger in with spring bounce */
       if (trackRef.current) {
         gsap.from(trackRef.current.children, {
           opacity: 0,
-          y: 16,
-          duration: 0.4,
-          ease: 'power2.out',
-          stagger: 0.04,
+          y: 24,
+          scale: 0.88,
+          duration: 0.6,
+          ease: 'back.out(1.6)',
+          stagger: 0.03,
           scrollTrigger: {
             trigger: sectionRef.current!,
-            start: 'top 85%',
+            start: 'top 88%',
             toggleActions: 'play none none none',
           },
         });

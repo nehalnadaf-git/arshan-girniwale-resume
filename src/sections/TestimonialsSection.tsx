@@ -201,51 +201,55 @@ export default function TestimonialsSection() {
   useEffect(() => {
     if (!sectionRef.current) return;
     const ctx = gsap.context(() => {
-      /* ── Desktop: each card staggers up ── */
+      /* ── Desktop: scattered paper entrance ── */
+      const cardRotations = [-5, 3, -4];
       desktopCardsRef.current.forEach((card, i) => {
         if (!card) return;
         gsap.from(card, {
           opacity: 0,
-          y: 50,
-          duration: 0.6,
-          ease: 'power2.out',
+          y: 80,
+          scale: 0.86,
+          rotation: cardRotations[i] * 3,
+          duration: 1,
+          ease: 'back.out(1.5)',
           delay: i * 0.2,
-          scrollTrigger: {
-            trigger: sectionRef.current!,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        });
-      });
-
-      /* ── Mobile: slider wrapper fades up as a unit ── */
-      if (mobileSliderWrapRef.current) {
-        gsap.from(mobileSliderWrapRef.current, {
-          opacity: 0,
-          y: 40,
-          duration: 0.55,
-          ease: 'power2.out',
           scrollTrigger: {
             trigger: sectionRef.current!,
             start: 'top 82%',
             toggleActions: 'play none none none',
           },
         });
+      });
+
+      /* ── Mobile: slider wrapper slides up with scale ── */
+      if (mobileSliderWrapRef.current) {
+        gsap.from(mobileSliderWrapRef.current, {
+          opacity: 0,
+          y: 60,
+          scale: 0.95,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current!,
+            start: 'top 85%',
+            toggleActions: 'play none none none',
+          },
+        });
       }
 
-      /* ── Mobile: each slide card staggers in ── */
+      /* ── Mobile: each slide card springs in ── */
       slideItemsRef.current.forEach((slide, i) => {
         if (!slide) return;
         gsap.from(slide, {
           opacity: 0,
-          y: 30,
-          scale: 0.96,
-          duration: 0.5,
-          ease: 'power2.out',
+          y: 40,
+          scale: 0.9,
+          duration: 0.7,
+          ease: 'back.out(1.4)',
           delay: i * 0.15,
           scrollTrigger: {
             trigger: sectionRef.current!,
-            start: 'top 78%',
+            start: 'top 80%',
             toggleActions: 'play none none none',
           },
         });

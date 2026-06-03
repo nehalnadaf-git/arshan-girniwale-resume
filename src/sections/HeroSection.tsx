@@ -396,62 +396,91 @@ export default function HeroSection() {
         if (!badge) return;
 
         gsap.set(badge, {
-          y: -1200,
+          y: -1400,
           opacity: 0,
-          rotation: -6,
-          scaleX: 0.92,
-          scaleY: 0.92,
+          rotation: -8,
+          scaleX: 0.88,
+          scaleY: 0.88,
           transformOrigin: 'top center',
+          transformPerspective: 900,
+          rotationX: -10,
         });
 
-        const master = gsap.timeline({ delay: 0.15 });
+        const master = gsap.timeline({ delay: 0.1 });
 
-        // Phase 1: Gravity fall
-        master.to(badge, { y: 0, opacity: 1, scaleX: 1, scaleY: 1, duration: 1.05, ease: 'power2.in' });
+        // Phase 1: Cinematic gravity fall — accelerates with air resistance tilt
+        master.to(badge, {
+          y: 0,
+          opacity: 1,
+          scaleX: 1,
+          scaleY: 1,
+          rotationX: 6,
+          duration: 1.15,
+          ease: 'power2.in',
+        });
 
-        // Phase 2: Pendulum swing — damped oscillation
-        master.to(badge, { rotation: 18, skewX: -3, y: 12, duration: 0.45, ease: 'power1.out' }, '-=0.05');
-        master.to(badge, { rotation: -13, skewX: 2.5, y: 8, duration: 0.55, ease: 'sine.inOut' });
-        master.to(badge, { rotation: 9, skewX: -1.8, y: 5, duration: 0.5, ease: 'sine.inOut' });
-        master.to(badge, { rotation: -5.5, skewX: 1, y: 3, duration: 0.45, ease: 'sine.inOut' });
-        master.to(badge, { rotation: 3, skewX: -0.5, y: 1.5, duration: 0.4, ease: 'sine.inOut' });
-        master.to(badge, { rotation: -1.2, skewX: 0.2, y: 0.5, duration: 0.35, ease: 'sine.inOut' });
-        master.to(badge, { rotation: 0, skewX: 0, y: 0, duration: 0.6, ease: 'power2.out' });
+        // Phase 1b: Impact micro-bounce — brief scale pulse on arrival
+        master.to(badge, {
+          scaleX: 1.03,
+          scaleY: 0.97,
+          duration: 0.08,
+          ease: 'power1.out',
+        });
+        master.to(badge, {
+          scaleX: 1,
+          scaleY: 1,
+          duration: 0.15,
+          ease: 'power2.out',
+        });
 
-        // Phase 3: Gentle idle breathing
-        gsap.to(badge, { rotation: 3.6, duration: 3.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
-        gsap.to(badge, { y: 15, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
-        gsap.to(badge, { skewX: 1.2, duration: 5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5 });
+        // Phase 2: Realistic pendulum — wide first swing, progressively tighter
+        master.to(badge, { rotation: 18, skewX: -3, rotationX: 0, y: 12, duration: 0.38, ease: 'power1.out' }, '-=0.08');
+        master.to(badge, { rotation: -13, skewX: 2.2, y: 8, duration: 0.48, ease: 'sine.inOut' });
+        master.to(badge, { rotation: 8.5, skewX: -1.5, y: 5, duration: 0.42, ease: 'sine.inOut' });
+        master.to(badge, { rotation: -5, skewX: 0.9, y: 3, duration: 0.38, ease: 'sine.inOut' });
+        master.to(badge, { rotation: 2.5, skewX: -0.4, y: 1.5, duration: 0.32, ease: 'sine.inOut' });
+        master.to(badge, { rotation: -1, skewX: 0.15, y: 0.5, duration: 0.28, ease: 'sine.inOut' });
+        master.to(badge, { rotation: 0, skewX: 0, y: 0, duration: 0.45, ease: 'power2.out' });
+
+        // Phase 3: Organic idle breathing — non-repeating periods for natural feel
+        gsap.to(badge, { rotation: 4, duration: 3.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.2 });
+        gsap.to(badge, { y: 18, duration: 4.3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
+        gsap.to(badge, { skewX: 1.5, duration: 5.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5.0 });
+        gsap.to(badge, { rotationX: 2, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5.5 });
       });
 
-      // ── Desktop widgets stagger in (targets the component inner divs) ──
+      // ── Desktop widgets — premium scattered-desk stagger ──
       const desktopWidgets = [todoRef.current, folderRef.current, stampRef.current, noteRef.current].filter(Boolean);
-      gsap.set(desktopWidgets, { y: 40, scale: 0.9 });
+      const rotations = [-4, 3, -2, 5];
+      desktopWidgets.forEach((w, i) => {
+        gsap.set(w!, { y: 60, scale: 0.85, rotation: rotations[i] * 2, opacity: 0 });
+      });
       gsap.to(desktopWidgets, {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: 0.8,
-        ease: 'back.out(1.4)',
-        stagger: 0.15,
+        rotation: (i: number) => rotations[i] || 0,
+        duration: 1,
+        ease: 'back.out(1.7)',
+        stagger: 0.18,
         delay: 2.2,
       });
 
-      // ── Mobile widgets stagger in (targets wrapper divs — the visible elements) ──
+      // ── Mobile widgets — premium scattered entrance ──
       const mobileWidgets = [
         mobileTodoWrapRef.current,
         mobileStampWrapRef.current,
         mobileFolderWrapRef.current,
         mobileNoteWrapRef.current,
       ].filter(Boolean);
-      gsap.set(mobileWidgets, { y: 35, scale: 0.88 });
+      gsap.set(mobileWidgets, { y: 50, scale: 0.82, opacity: 0 });
       gsap.to(mobileWidgets, {
         opacity: 1,
         y: 0,
         scale: 1,
-        duration: 0.75,
-        ease: 'back.out(1.4)',
-        stagger: 0.12,
+        duration: 0.9,
+        ease: 'back.out(1.7)',
+        stagger: 0.14,
         delay: 2.2,
       });
     });

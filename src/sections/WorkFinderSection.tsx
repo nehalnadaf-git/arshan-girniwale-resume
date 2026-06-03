@@ -27,14 +27,17 @@ export default function WorkFinderSection() {
     if (!sectionRef.current) return;
 
     const ctx = gsap.context(() => {
+      gsap.set(sectionRef.current!, { transformPerspective: 1000 });
       gsap.from(sectionRef.current!, {
         opacity: 0,
-        y: 60,
-        duration: 0.6,
-        ease: 'power2.out',
+        y: 80,
+        scale: 0.92,
+        rotationX: 5,
+        duration: 1,
+        ease: 'power3.out',
         scrollTrigger: {
           trigger: sectionRef.current!,
-          start: 'top 80%',
+          start: 'top 85%',
           toggleActions: 'play none none none',
         },
       });

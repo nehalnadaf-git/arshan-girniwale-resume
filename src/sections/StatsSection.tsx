@@ -74,20 +74,23 @@ export default function StatsSection() {
     const proxy = { cgpa: 0, projects: 0, certifications: 0 };
 
     const ctx = gsap.context(() => {
-      // Card entrance
+      // Card entrance — 3D perspective reveal
+      gsap.set(sectionRef.current!, { transformPerspective: 1000 });
       gsap.from(sectionRef.current!, {
         opacity: 0,
-        scale: 0.97,
-        duration: 0.7,
-        ease: 'power2.out',
+        y: 80,
+        scale: 0.94,
+        rotationX: 6,
+        duration: 1,
+        ease: 'power3.out',
         scrollTrigger: {
           trigger: sectionRef.current!,
-          start: 'top 85%',
+          start: 'top 88%',
           toggleActions: 'play none none none',
         },
       });
 
-      // Animated counters
+      // Animated counters — slightly longer for drama
       ScrollTrigger.create({
         trigger: sectionRef.current!,
         start: 'top 70%',
@@ -96,9 +99,9 @@ export default function StatsSection() {
             cgpa: 856,
             projects: 2,
             certifications: 4,
-            duration: 1.2,
-            ease: 'power2.out',
-            stagger: 0.2,
+            duration: 1.6,
+            ease: 'power3.out',
+            stagger: 0.25,
             snap: { cgpa: 1, projects: 1, certifications: 1 },
             onUpdate: () => {
               setCgpa(Math.round(proxy.cgpa));
@@ -110,18 +113,21 @@ export default function StatsSection() {
         once: true,
       });
 
-      // Process cards stagger in
+      // Process cards — scattered entrance with individual rotation offsets
+      const noteRotations = [-3, 2, -2, 4];
       notesRef.current.forEach((note, i) => {
         if (!note) return;
         gsap.from(note, {
           opacity: 0,
-          y: 40,
-          duration: 0.6,
-          ease: 'power2.out',
-          delay: i * 0.12,
+          y: 70,
+          scale: 0.88,
+          rotation: noteRotations[i] * 3,
+          duration: 0.9,
+          ease: 'back.out(1.5)',
+          delay: i * 0.15,
           scrollTrigger: {
             trigger: note,
-            start: 'top 88%',
+            start: 'top 90%',
             toggleActions: 'play none none none',
           },
         });

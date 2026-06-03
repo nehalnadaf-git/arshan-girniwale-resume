@@ -79,33 +79,34 @@ export default function SocialSection({ onGoToTop }: SocialSectionProps) {
   useEffect(() => {
     if (!sectionRef.current) return;
     const ctx = gsap.context(() => {
-      /* Heading fades + rises */
+      /* Heading slides + fades with subtle rotation */
       if (headingRef.current) {
         gsap.from(headingRef.current, {
           opacity: 0,
-          y: 40,
-          duration: 0.65,
-          ease: 'power2.out',
+          y: 60,
+          rotation: -2,
+          duration: 0.9,
+          ease: 'power3.out',
           scrollTrigger: {
             trigger: sectionRef.current!,
-            start: 'top 82%',
+            start: 'top 84%',
             toggleActions: 'play none none none',
           },
         });
       }
 
-      /* Social link pills stagger in */
+      /* Social link pills spring in with bounce */
       if (linksRef.current) {
         gsap.from(linksRef.current.children, {
           opacity: 0,
-          y: 20,
-          scale: 0.92,
-          duration: 0.45,
-          ease: 'back.out(1.4)',
-          stagger: 0.08,
+          y: 30,
+          scale: 0.8,
+          duration: 0.65,
+          ease: 'back.out(2)',
+          stagger: 0.1,
           scrollTrigger: {
             trigger: sectionRef.current!,
-            start: 'top 75%',
+            start: 'top 78%',
             toggleActions: 'play none none none',
           },
         });
