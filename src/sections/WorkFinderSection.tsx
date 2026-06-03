@@ -117,7 +117,7 @@ export default function WorkFinderSection() {
                 >
                   <div className="relative">
                     {/* macOS folder SVG */}
-                    <svg width="54" height="44" viewBox="0 0 72 58" className="transition-filter duration-200">
+                    <svg width="40" height="33" viewBox="0 0 72 58" className="transition-filter duration-200">
                       <defs>
                         <linearGradient id={`folderGrad${i}`} x1="0" y1="0" x2="0" y2="58">
                           <stop offset="0%" stopColor="#93D8FF" />
