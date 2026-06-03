@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState } from 'react';
 import { ArrowUpRight, Mail, Heart } from 'lucide-react';
 import { useLiveClock } from '@/hooks/useLiveClock';
 
@@ -33,115 +33,12 @@ const NAME_TEXT = 'ARSHAN N GIRNIWALE';
  * Uses clamp() for responsive font sizing so text always fits in one line.
  */
 function InteractiveName() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const rafRef = useRef<number>(0);
-  const mousePos = useRef<{ x: number; y: number } | null>(null);
-
-  const letterCenters = useRef<{ x: number; y: number }[]>([]);
-
-  const recalcLetterCenters = useCallback(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const containerRect = container.getBoundingClientRect();
-    letterCenters.current = letterRefs.current.map((el) => {
-      if (!el) return { x: 0, y: 0 };
-      const r = el.getBoundingClientRect();
-      return {
-        x: r.left + r.width / 2 - containerRect.left,
-        y: r.top + r.height / 2 - containerRect.top,
-      };
-    });
-  }, []);
-
-  useEffect(() => {
-    recalcLetterCenters();
-    window.addEventListener('resize', recalcLetterCenters);
-    return () => window.removeEventListener('resize', recalcLetterCenters);
-  }, [recalcLetterCenters]);
-
-  const updateLetters = useCallback(() => {
-    const mouse = mousePos.current;
-    if (!mouse) {
-      letterRefs.current.forEach((el) => {
-        if (!el) return;
-        el.style.color = '#3D3935';
-        el.style.textShadow = 'none';
-        el.style.transform = 'translateY(0px) scale(1)';
-      });
-      return;
-    }
-
-    const container = containerRef.current;
-    if (!container) return;
-    const containerRect = container.getBoundingClientRect();
-    const relX = mouse.x - containerRect.left;
-    const relY = mouse.y - containerRect.top;
-
-    const RADIUS = 220;
-
-    letterRefs.current.forEach((el, i) => {
-      if (!el) return;
-      const center = letterCenters.current[i];
-      if (!center) return;
-
-      const dx = relX - center.x;
-      const dy = relY - center.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      const proximity = Math.max(0, 1 - dist / RADIUS);
-      const t = proximity;
-      const ease = t * t * (3 - 2 * t);
-
-      if (ease > 0.001) {
-        const r = Math.round(61  + (255 - 61)  * ease);
-        const g = Math.round(57  + (140 - 57)  * ease);
-        const b = Math.round(53  + (20  - 53)  * ease);
-        el.style.color = `rgb(${r},${g},${b})`;
-
-        el.style.textShadow = [
-          `0 0 ${Math.round(6  + ease * 10)}px  rgba(255,230,160,${(ease * 0.95).toFixed(3)})`,
-          `0 0 ${Math.round(18 + ease * 25)}px  rgba(232,115, 46,${(ease * 0.75).toFixed(3)})`,
-          `0 0 ${Math.round(45 + ease * 55)}px  rgba(220, 90, 30,${(ease * 0.45).toFixed(3)})`,
-          `0 0 ${Math.round(90 + ease * 90)}px  rgba(180, 60, 10,${(ease * 0.20).toFixed(3)})`,
-        ].join(',');
-
-        const lift  = -ease * 9;
-        const scale = 1 + ease * 0.09;
-        el.style.transform = `translateY(${lift.toFixed(2)}px) scale(${scale.toFixed(4)})`;
-      } else {
-        el.style.color = '#3D3935';
-        el.style.textShadow = 'none';
-        el.style.transform = 'translateY(0px) scale(1)';
-      }
-    });
-  }, []);
-
-  const onMouseMove = useCallback((e: React.MouseEvent) => {
-    mousePos.current = { x: e.clientX, y: e.clientY };
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(updateLetters);
-  }, [updateLetters]);
-
-  const onMouseEnter = useCallback(() => {
-    recalcLetterCenters();
-  }, [recalcLetterCenters]);
-
-  const onMouseLeave = useCallback(() => {
-    mousePos.current = null;
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(updateLetters);
-  }, [updateLetters]);
-
   const letters = NAME_TEXT.split('');
 
   return (
     <div
-      ref={containerRef}
       className="py-4 md:py-10 relative cursor-default select-none"
-      style={{ overflow: 'visible', isolation: 'isolate' }}
-      onMouseMove={onMouseMove}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      style={{ overflow: 'visible' }}
     >
       <h2
         className="relative text-center font-bold leading-none whitespace-nowrap"
@@ -149,23 +46,14 @@ function InteractiveName() {
           fontFamily: "'Caveat', cursive",
           overflow: 'visible',
           fontSize: 'clamp(1.5rem, 8vw, 120px)',
-          // Extra padding so the glow bloom has room beyond the text bounds
-          padding: '40px 0',
-          margin: '-40px 0',
+          color: '#3D3935',
         }}
       >
         {letters.map((char, i) => (
           <span
             key={i}
-            ref={(el) => { letterRefs.current[i] = el; }}
             className="inline-block"
-            style={{
-              color: '#3D3935',
-              transition:
-                'color 0.10s ease-out, text-shadow 0.15s ease-out, transform 0.22s cubic-bezier(0.34,1.56,0.64,1)',
-              willChange: 'transform, color, text-shadow',
-              ...(char === ' ' ? { width: '0.32em' } : {}),
-            }}
+            style={char === ' ' ? { width: '0.32em' } : {}}
           >
             {char === ' ' ? '\u00A0' : char}
           </span>
