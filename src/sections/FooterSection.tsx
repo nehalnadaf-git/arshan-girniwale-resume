@@ -29,7 +29,8 @@ const NAME_TEXT = 'ARSHAN N GIRNIWALE';
 
 /**
  * Premium interactive name glow — pure text-shadow only.
- * No background div, no filter:brightness. The glow hugs letter shapes perfectly.
+ * Mouse-following per-letter glow with fire orange bloom on desktop.
+ * Uses clamp() for responsive font sizing so text always fits in one line.
  */
 function InteractiveName() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -88,18 +89,15 @@ function InteractiveName() {
       const dy = relY - center.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
       const proximity = Math.max(0, 1 - dist / RADIUS);
-      // Smooth-step easing: gentle at edges, strong near cursor
       const t = proximity;
       const ease = t * t * (3 - 2 * t);
 
       if (ease > 0.001) {
-        // Color: dark charcoal → vivid fire orange at peak
         const r = Math.round(61  + (255 - 61)  * ease);
         const g = Math.round(57  + (140 - 57)  * ease);
         const b = Math.round(53  + (20  - 53)  * ease);
         el.style.color = `rgb(${r},${g},${b})`;
 
-        // ── 4-layer organic text-shadow glow, zero box ──
         el.style.textShadow = [
           `0 0 ${Math.round(6  + ease * 10)}px  rgba(255,230,160,${(ease * 0.95).toFixed(3)})`,
           `0 0 ${Math.round(18 + ease * 25)}px  rgba(232,115, 46,${(ease * 0.75).toFixed(3)})`,
@@ -139,15 +137,22 @@ function InteractiveName() {
   return (
     <div
       ref={containerRef}
-      // overflow-visible so the wide text-shadow bloom isn't clipped
-      className="py-6 md:py-10 relative cursor-default select-none overflow-hidden"
+      className="py-4 md:py-10 relative cursor-default select-none"
+      style={{ overflow: 'visible', isolation: 'isolate' }}
       onMouseMove={onMouseMove}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
       <h2
-        className="relative text-center text-4xl sm:text-6xl md:text-8xl lg:text-[120px] font-bold leading-none whitespace-nowrap"
-        style={{ fontFamily: "'Caveat', cursive", overflow: 'visible' }}
+        className="relative text-center font-bold leading-none whitespace-nowrap"
+        style={{
+          fontFamily: "'Caveat', cursive",
+          overflow: 'visible',
+          fontSize: 'clamp(1.5rem, 8vw, 120px)',
+          // Extra padding so the glow bloom has room beyond the text bounds
+          padding: '40px 0',
+          margin: '-40px 0',
+        }}
       >
         {letters.map((char, i) => (
           <span
@@ -156,7 +161,6 @@ function InteractiveName() {
             className="inline-block"
             style={{
               color: '#3D3935',
-              // Fast transitions so rAF frames feel continuous, spring for lift
               transition:
                 'color 0.10s ease-out, text-shadow 0.15s ease-out, transform 0.22s cubic-bezier(0.34,1.56,0.64,1)',
               willChange: 'transform, color, text-shadow',
@@ -207,7 +211,7 @@ export default function FooterSection() {
   };
 
   return (
-    <footer style={{ backgroundColor: '#2A2522' }}>
+    <footer style={{ backgroundColor: '#2A2522', overflow: 'visible' }}>
       {/* Info bar */}
       <div
         className="px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3"

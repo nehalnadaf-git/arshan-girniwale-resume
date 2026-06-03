@@ -270,17 +270,7 @@ export default function StatsSection() {
          *  BOTTOM HALF — Process Cards
          * ══════════════════════════════════════ */}
         <div className="pl-10 pr-5 pt-8 pb-8 md:px-12 md:pt-10 md:pb-12 md:ml-4">
-          {/* Sub-label */}
-          <div className="flex items-center gap-2 mb-6 md:mb-8">
-            <div className="h-px flex-1" style={{ backgroundColor: 'rgba(42,37,34,0.08)' }} />
-            <span
-              className="text-xs md:text-sm px-3"
-              style={{ color: '#6B6560', fontFamily: "'Caveat', cursive" }}
-            >
-              my workflow
-            </span>
-            <div className="h-px flex-1" style={{ backgroundColor: 'rgba(42,37,34,0.08)' }} />
-          </div>
+
 
           {/* Cards grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">

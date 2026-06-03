@@ -19,13 +19,13 @@ export function useScrollAnimation<T extends HTMLElement>(
     const ctx = gsap.context(() => {
       gsap.from(ref.current!, {
         opacity: 0,
-        y: 30,
-        duration: 0.6,
+        y: 20,           // reduced from 30 — snappier on mobile
+        duration: 0.5,   // reduced from 0.6
         ease: 'power2.out',
         stagger: stagger || 0,
         scrollTrigger: {
           trigger: trigger || ref.current!,
-          start: 'top 80%',
+          start: 'top 88%', // fires slightly earlier than before
           toggleActions: 'play none none none',
         },
         ...gsapOptions,

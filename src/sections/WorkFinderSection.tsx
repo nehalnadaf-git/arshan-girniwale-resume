@@ -13,10 +13,8 @@ const sidebarItems = [
 ];
 
 const projects = [
-  { name: 'Perf. Prediction', wip: false },
-  { name: 'Time-on-Premise', wip: false },
-  { name: 'ComedKares Intern', wip: false },
-  { name: 'Hackathon 🏆', wip: false },
+  { name: 'Perf. Prediction', wip: false, link: 'https://drive.google.com/file/d/1FtUORq-b12h7FtWgMVSPIjFTTa1uNriJ/view' },
+  { name: 'Time-on-Premise', wip: false, link: 'https://docs.google.com/presentation/d/1KHH3YvvjOJ2Cy3JicTncbi_4-YPJGZVi/edit?slide=id.p1#slide=id.p1' },
   { name: 'More coming', wip: true },
 ];
 
@@ -110,11 +108,20 @@ export default function WorkFinderSection() {
             style={{ backgroundColor: '#FDFBF7' }}
           >
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-4 md:gap-6">
-              {projects.map((project, i) => (
-                <div
-                  key={i}
-                  className="flex flex-col items-center gap-2 group cursor-default transition-transform duration-200 hover:scale-105"
-                >
+              {projects.map((project, i) => {
+                const Wrapper = project.link ? 'a' : 'div';
+                const wrapperProps = project.link
+                  ? { href: project.link, target: '_blank', rel: 'noopener noreferrer' }
+                  : {};
+
+                return (
+                  <Wrapper
+                    key={i}
+                    {...wrapperProps}
+                    className={`flex flex-col items-center gap-2 group transition-transform duration-200 hover:scale-105 ${
+                      project.link ? 'cursor-pointer' : 'cursor-default'
+                    }`}
+                  >
                   <div className="relative">
                     {/* macOS folder SVG */}
                     <svg width="40" height="33" viewBox="0 0 72 58" className="transition-filter duration-200">
@@ -156,8 +163,9 @@ export default function WorkFinderSection() {
                   <span className="text-xs font-medium" style={{ color: '#2A2522' }}>
                     {project.name}
                   </span>
-                </div>
-              ))}
+                  </Wrapper>
+                );
+              })}
             </div>
           </div>
         </div>
