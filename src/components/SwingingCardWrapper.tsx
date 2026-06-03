@@ -172,55 +172,7 @@ export default function SwingingCardWrapper({
     }
   }, []);
 
-  /* ── Click: tap-to-bounce on desktop (same as mobile touch) ── */
-  const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!cardRef.current) return;
-      // Stop the rAF hover loop momentarily so the bounce plays cleanly
-      isHovering.current = false;
-      cancelAnimationFrame(rafRef.current);
-
-      calcTilt(e.clientX, e.clientY);
-      const t = targetRef.current;
-      const tl = gsap.timeline({ overwrite: true });
-      // Quick tilt toward click point
-      tl.to(cardRef.current, {
-        rotationX: t.rx * 0.35,
-        rotationY: t.ry * 0.35,
-        rotationZ: t.rz * 0.3,
-        scale: 1.01,
-        duration: 0.3,
-        ease: 'power2.out',
-      });
-      // Spring back overshoot
-      tl.to(cardRef.current, {
-        rotationX: -t.rx * 0.08,
-        rotationY: -t.ry * 0.08,
-        rotationZ: 0,
-        scale: 1,
-        duration: 0.5,
-        ease: 'elastic.out(1, 0.45)',
-      });
-      // Settle to rest
-      tl.to(cardRef.current, {
-        rotationX: 0,
-        rotationY: 0,
-        rotationZ: 0,
-        duration: 0.4,
-        ease: 'power2.out',
-        onComplete: () => {
-          currentRef.current = { rx: 0, ry: 0, rz: 0 };
-          targetRef.current = { rx: 0, ry: 0, rz: 0 };
-          // Resume hover tracking after bounce completes
-          isHovering.current = true;
-          rafRef.current = requestAnimationFrame(animate);
-        },
-      });
-    },
-    [calcTilt, animate],
-  );
-
-  /* ── Touch: tap to bounce (natural on mobile) ── */
+  /* ── Touch: tap tilts toward touch point then elastic spring back (mobile only) ── */
   const handleTouchStart = useCallback(
     (e: React.TouchEvent<HTMLDivElement>) => {
       const touch = e.touches[0];
@@ -228,32 +180,14 @@ export default function SwingingCardWrapper({
       calcTilt(touch.clientX, touch.clientY);
 
       const t = targetRef.current;
-      const tl = gsap.timeline({ overwrite: true });
-      // Quick tilt toward touch point
-      tl.to(cardRef.current, {
-        rotationX: t.rx * 0.35,
-        rotationY: t.ry * 0.35,
-        rotationZ: t.rz * 0.3,
-        scale: 1.01,
-        duration: 0.3,
+      gsap.to(cardRef.current, {
+        rotationY: t.ry,
+        rotationX: t.rx,
+        rotationZ: t.rz,
+        scale: 1.015,
+        duration: 0.25,
         ease: 'power2.out',
-      });
-      // Spring back
-      tl.to(cardRef.current, {
-        rotationX: -t.rx * 0.08,
-        rotationY: -t.ry * 0.08,
-        rotationZ: 0,
-        scale: 1,
-        duration: 0.5,
-        ease: 'elastic.out(1, 0.45)',
-      });
-      // Settle
-      tl.to(cardRef.current, {
-        rotationX: 0,
-        rotationY: 0,
-        rotationZ: 0,
-        duration: 0.4,
-        ease: 'power2.out',
+        overwrite: true,
       });
     },
     [calcTilt],
@@ -305,7 +239,6 @@ export default function SwingingCardWrapper({
       onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      onClick={handleClick}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

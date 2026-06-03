@@ -395,58 +395,56 @@ export default function HeroSection() {
       badges.forEach((badge) => {
         if (!badge) return;
 
+        // ── Initial state: above viewport, slight lean ──
         gsap.set(badge, {
-          y: -1400,
+          y: -1200,
           opacity: 0,
-          rotation: -8,
-          scaleX: 0.88,
-          scaleY: 0.88,
+          rotation: -12,
+          rotationX: -8,
           transformOrigin: 'top center',
-          transformPerspective: 900,
-          rotationX: -10,
+          transformPerspective: 1000,
         });
 
-        const master = gsap.timeline({ delay: 0.1 });
+        const tl = gsap.timeline({ delay: 0.15 });
 
-        // Phase 1: Cinematic gravity fall — accelerates with air resistance tilt
-        master.to(badge, {
-          y: 0,
+        // ── Phase 1: Smooth gravity drop ──
+        // power3.in gives a natural acceleration without being too aggressive
+        // Card gently rotates from left lean to right as it swings down
+        tl.to(badge, {
+          y: 8,
           opacity: 1,
-          scaleX: 1,
-          scaleY: 1,
-          rotationX: 6,
-          duration: 1.15,
-          ease: 'power2.in',
+          rotation: 10,
+          rotationX: 4,
+          duration: 1.1,
+          ease: 'power3.in',
         });
 
-        // Phase 1b: Impact micro-bounce — brief scale pulse on arrival
-        master.to(badge, {
-          scaleX: 1.03,
-          scaleY: 0.97,
-          duration: 0.08,
-          ease: 'power1.out',
-        });
-        master.to(badge, {
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.15,
+        // ── Phase 2: Settle to rest position ──
+        tl.to(badge, {
+          y: 0,
+          rotationX: 0,
+          duration: 0.18,
           ease: 'power2.out',
         });
 
-        // Phase 2: Realistic pendulum — wide first swing, progressively tighter
-        master.to(badge, { rotation: 18, skewX: -3, rotationX: 0, y: 12, duration: 0.38, ease: 'power1.out' }, '-=0.08');
-        master.to(badge, { rotation: -13, skewX: 2.2, y: 8, duration: 0.48, ease: 'sine.inOut' });
-        master.to(badge, { rotation: 8.5, skewX: -1.5, y: 5, duration: 0.42, ease: 'sine.inOut' });
-        master.to(badge, { rotation: -5, skewX: 0.9, y: 3, duration: 0.38, ease: 'sine.inOut' });
-        master.to(badge, { rotation: 2.5, skewX: -0.4, y: 1.5, duration: 0.32, ease: 'sine.inOut' });
-        master.to(badge, { rotation: -1, skewX: 0.15, y: 0.5, duration: 0.28, ease: 'sine.inOut' });
-        master.to(badge, { rotation: 0, skewX: 0, y: 0, duration: 0.45, ease: 'power2.out' });
+        // ── Phase 3: Damped pendulum — smooth and elegant ──
+        // Each swing decays naturally, rotation + y shift only
+        // Subtle rotationX adds 3D depth per swing
+        tl.to(badge, { rotation: -14,  y: 10, rotationX: -1.5, duration: 0.46, ease: 'sine.inOut' }, '-=0.06');
+        tl.to(badge, { rotation:  9,   y:  7, rotationX:  1,   duration: 0.44, ease: 'sine.inOut' });
+        tl.to(badge, { rotation: -5.5, y:  4, rotationX: -0.6, duration: 0.40, ease: 'sine.inOut' });
+        tl.to(badge, { rotation:  3,   y:  2, rotationX:  0.3, duration: 0.36, ease: 'sine.inOut' });
+        tl.to(badge, { rotation: -1.5, y:  1, rotationX: -0.1, duration: 0.32, ease: 'sine.inOut' });
+        tl.to(badge, { rotation:  0.5, y:0.3, rotationX:  0,   duration: 0.28, ease: 'sine.inOut' });
+        tl.to(badge, { rotation:  0,   y:  0,                  duration: 0.40, ease: 'power2.out' });
 
-        // Phase 3: Organic idle breathing — non-repeating periods for natural feel
-        gsap.to(badge, { rotation: 4, duration: 3.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.2 });
-        gsap.to(badge, { y: 18, duration: 4.3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
-        gsap.to(badge, { skewX: 1.5, duration: 5.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5.0 });
-        gsap.to(badge, { rotationX: 2, duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5.5 });
+        // ── Phase 4: Organic idle breathing ──
+        // 4 incommensurate sine waves — never repeats the same pattern
+        const idleAt = 4.0;
+        gsap.to(badge, { rotation:  3.5, duration: 4.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: idleAt });
+        gsap.to(badge, { y: 14,          duration: 5.0, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: idleAt + 0.4 });
+        gsap.to(badge, { rotationX: 2,   duration: 5.9, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: idleAt + 1.0 });
+        gsap.to(badge, { rotationY: 1.5, duration: 7.3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: idleAt + 1.6 });
       });
 
       // ── Desktop widgets — premium scattered-desk stagger ──
