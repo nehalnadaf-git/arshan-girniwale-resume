@@ -125,22 +125,25 @@ function FolderGrid({
           </span>
         </div>
         <div className={`grid grid-cols-3 ${mobile ? 'gap-1.5' : 'gap-2'}`}>
-          {WORK_FOLDERS.map((folder, i) => (
-            <div key={i} className="flex flex-col items-center gap-0.5">
-              <svg width={mobile ? '28' : '36'} height={mobile ? '24' : '32'} viewBox="0 0 36 32" fill="none">
-                <path d="M4 4C4 1.79 5.79 0 8 0H14L18 4H32C34.21 4 36 5.79 36 8V28C36 30.21 34.21 32 32 32H4C1.79 32 0 30.21 0 28V8C0 5.79 1.79 4 4 4Z" fill="url(#folderGrad)" />
-                <defs>
-                  <linearGradient id="folderGrad" x1="0" y1="0" x2="0" y2="32">
-                    <stop offset="0%" stopColor="#7DD3FC" />
-                    <stop offset="100%" stopColor="#5BBCFF" />
-                  </linearGradient>
-                </defs>
-              </svg>
-              <span className={`${mobile ? 'text-[8px]' : 'text-[10px]'} text-center leading-tight`} style={{ color: '#6B6560' }}>
-                {folder.label}
-              </span>
-            </div>
-          ))}
+          {WORK_FOLDERS.map((folder, i) => {
+            const gradId = `folderGrad-${mobile ? 'm' : 'd'}-${i}`;
+            return (
+              <div key={i} className="flex flex-col items-center gap-0.5">
+                <svg width={mobile ? '28' : '36'} height={mobile ? '24' : '32'} viewBox="0 0 36 32" fill="none">
+                  <defs>
+                    <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#7DD3FC" />
+                      <stop offset="100%" stopColor="#5BBCFF" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M4 4C4 1.79 5.79 0 8 0H14L18 4H32C34.21 4 36 5.79 36 8V28C36 30.21 34.21 32 32 32H4C1.79 32 0 30.21 0 28V8C0 5.79 1.79 4 4 4Z" fill={`url(#${gradId})`} />
+                </svg>
+                <span className={`${mobile ? 'text-[8px]' : 'text-[10px]'} text-center leading-tight`} style={{ color: '#6B6560' }}>
+                  {folder.label}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
