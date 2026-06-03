@@ -163,14 +163,7 @@ function TestimonialCard({
               >
                 {t.body}
               </p>
-              {/* Mini scrollbar indicator */}
-              <div className="flex flex-col items-center gap-1 flex-shrink-0" style={{ width: '12px' }}>
-                <div className="text-[8px] select-none" style={{ color: '#D5D0C8' }}>▲</div>
-                <div className="flex-1 w-1 rounded-full relative" style={{ backgroundColor: '#E8E4DE' }}>
-                  <div className="absolute top-0 w-full rounded-full" style={{ height: '30%', backgroundColor: '#D5D0C8' }} />
-                </div>
-                <div className="text-[8px] select-none" style={{ color: '#D5D0C8' }}>▼</div>
-              </div>
+
             </div>
           </div>
 
@@ -283,13 +276,36 @@ export default function TestimonialsSection() {
     return () => observers.forEach((o) => o.disconnect());
   }, []);
 
-  /* Dot click scrolls to slide */
+  /* Scroll to slide — only moves the slider container horizontally, never the page */
   const goToSlide = (i: number) => {
     const el = slideItemsRef.current[i];
-    if (el && sliderRef.current) {
-      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
+    const container = sliderRef.current;
+    if (!el || !container) return;
+    const targetLeft =
+      el.offsetLeft - (container.offsetWidth - el.offsetWidth) / 2;
+    container.scrollTo({ left: targetLeft, behavior: 'smooth' });
   };
+
+  /* Auto-slide — only runs when the section is visible on screen */
+  const sectionVisibleRef = useRef(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { sectionVisibleRef.current = entry.isIntersecting; },
+      { threshold: 0.4 },
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!sectionVisibleRef.current) return;
+      const nextSlide = (activeSlide + 1) % testimonials.length;
+      goToSlide(nextSlide);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [activeSlide]);
 
   return (
     <section ref={sectionRef} className="py-12 md:py-20 px-4">
@@ -365,7 +381,7 @@ export default function TestimonialsSection() {
 
           {/* Swipe hint */}
           <p
-            className="text-center mt-3 text-[11px]"
+            className="text-center mt-3 text-lg"
             style={{ color: '#A09A94', fontFamily: "'Caveat', cursive" }}
           >
             swipe to explore →

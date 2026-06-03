@@ -4,7 +4,13 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { ArrowUpRight, Mail, Heart } from 'lucide-react';
 import { useLiveClock } from '@/hooks/useLiveClock';
 
-const footerLinks = ['HOME', 'PROJECTS', 'SKILLS', 'RESUME', 'CONTACT'];
+const footerLinks = [
+  { label: 'HOME',         href: '#hero'         },
+  { label: 'PROJECTS',     href: '#work'         },
+  { label: 'SKILLS',       href: '#stats'        },
+  { label: 'ACHIEVEMENTS', href: '#achievements' },
+  { label: 'CONTACT',      href: '#contact'      },
+];
 
 const statusItems = [
   { text: 'Open to full-time & internship roles', icon: '\u{1F4BC}' },
@@ -187,6 +193,19 @@ export default function FooterSection() {
     }
   };
 
+  /* Lenis-aware smooth scroll — same logic as Navbar */
+  const scrollTo = (href: string) => {
+    if (href === '#hero') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const target = document.querySelector(href);
+    if (!target) return;
+    const lenis = (window as unknown as Record<string, unknown>).__lenis as { scrollTo?: (el: Element, opts: object) => void } | undefined;
+    if (lenis?.scrollTo) {
+      lenis.scrollTo(target, { offset: -64, duration: 1.4 });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <footer style={{ backgroundColor: '#2A2522' }}>
       {/* Info bar */}
@@ -260,16 +279,19 @@ export default function FooterSection() {
             </h4>
             <nav className="space-y-3">
               {footerLinks.map((link) => (
-                <span
-                  key={link}
-                  className="flex items-center md:justify-end gap-2 text-sm transition-all duration-200 cursor-default group"
-                  style={{ color: '#F5F0E8' }}
+                <button
+                  key={link.label}
+                  onClick={() => scrollTo(link.href)}
+                  className="flex items-center md:justify-end gap-2 text-sm transition-all duration-200 cursor-pointer group w-full md:w-auto"
+                  style={{ color: '#F5F0E8', background: 'none', border: 'none' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = '#E8732E'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = '#F5F0E8'; }}
                 >
-                  <span className="group-hover:text-accent-orange group-hover:translate-x-1 transition-all duration-200">
-                    {link}
+                  <span className="group-hover:translate-x-1 transition-all duration-200">
+                    {link.label}
                   </span>
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
-                </span>
+                </button>
               ))}
             </nav>
           </div>

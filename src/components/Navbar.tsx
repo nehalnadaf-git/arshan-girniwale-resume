@@ -4,52 +4,60 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 
-export default function Navbar() {
-  const navRef = useRef<HTMLDivElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+const navItems = [
+  { label: 'Work',          href: '#work'         },
+  { label: 'Achievements',  href: '#achievements' },
+  { label: 'Stats',         href: '#stats'        },
+  { label: 'Contact',       href: '#contact'      },
+];
 
-  /* Slide-down entrance on load */
+export default function Navbar() {
+  const navRef    = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled]   = useState(false);
+  const [menuOpen, setMenuOpen]   = useState(false);
+
+  /* Slide-down entrance */
   useEffect(() => {
     if (!navRef.current) return;
     gsap.from(navRef.current, {
-      y: -80,
-      opacity: 0,
-      duration: 0.7,
-      ease: 'back.out(1.4)',
-      delay: 0.1,
+      y: -80, opacity: 0, duration: 0.7, ease: 'back.out(1.4)', delay: 0.1,
     });
   }, []);
 
+  /* Scrolled shadow */
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-
-  // Close mobile menu on resize to desktop
+  /* Close on desktop resize */
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) setMenuOpen(false);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    const onResize = () => { if (window.innerWidth >= 768) setMenuOpen(false); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Lock body scroll when menu is open
+  /* Lock body scroll when overlay is open */
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
-  const navItems = ['Work', 'Resume', 'About', 'Contact'];
+  /* Smooth scroll helper — works with Lenis if present, falls back to native */
+  const scrollTo = (href: string) => {
+    setMenuOpen(false);
+    if (href === '#') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const target = document.querySelector(href);
+    if (!target) return;
+    // Lenis exposes itself on window.__lenis; fall back to native scrollIntoView
+    const lenis = (window as unknown as Record<string, unknown>).__lenis as { scrollTo?: (el: Element, opts: object) => void } | undefined;
+    if (lenis?.scrollTo) {
+      lenis.scrollTo(target, { offset: -64, duration: 1.4 });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <>
@@ -70,24 +78,25 @@ export default function Navbar() {
           }}
         >
           {/* Logo */}
-          <a
-            href="#"
+          <button
+            onClick={() => scrollTo('#')}
             className="text-lg md:text-xl font-extrabold tracking-tight"
-            style={{ color: '#E8732E', fontFamily: "'Inter', system-ui, sans-serif" }}
+            style={{ color: '#E8732E', fontFamily: "'Inter', system-ui, sans-serif", background: 'none', border: 'none', cursor: 'pointer' }}
           >
             ANG
-          </a>
+          </button>
 
           {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-7">
             {navItems.map((item) => (
-              <span
-                key={item}
+              <button
+                key={item.label}
+                onClick={() => scrollTo(item.href)}
                 className="text-[13px] font-medium cursor-pointer transition-colors duration-200 hover:text-[#E8732E]"
-                style={{ color: '#5A5550', fontFamily: "'Inter', system-ui, sans-serif" }}
+                style={{ color: '#5A5550', fontFamily: "'Inter', system-ui, sans-serif", background: 'none', border: 'none' }}
               >
-                {item}
-              </span>
+                {item.label}
+              </button>
             ))}
           </div>
 
@@ -116,20 +125,23 @@ export default function Navbar() {
       >
         <div className="flex flex-col items-center justify-center h-full gap-8">
           {navItems.map((item, i) => (
-            <span
-              key={item}
-              className="text-2xl font-bold uppercase tracking-wider cursor-default transition-all duration-300"
+            <button
+              key={item.label}
+              className="text-2xl font-bold uppercase tracking-wider transition-all duration-300"
               style={{
                 color: '#2A2522',
                 fontFamily: "'Inter', system-ui, sans-serif",
                 transform: menuOpen ? 'translateY(0)' : 'translateY(20px)',
                 opacity: menuOpen ? 1 : 0,
                 transitionDelay: `${i * 80}ms`,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
               }}
-              onClick={() => setMenuOpen(false)}
+              onClick={() => scrollTo(item.href)}
             >
-              {item}
-            </span>
+              {item.label}
+            </button>
           ))}
           <div
             className="mt-4 w-12 h-0.5 rounded-full"

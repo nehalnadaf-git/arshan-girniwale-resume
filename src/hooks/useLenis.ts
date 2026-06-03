@@ -17,6 +17,8 @@ export function useLenis() {
     });
 
     lenisRef.current = lenis;
+    // Expose for Navbar scroll-to
+    (window as unknown as Record<string, unknown>).__lenis = lenis;
 
     // Sync Lenis with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update);
@@ -29,6 +31,7 @@ export function useLenis() {
 
     return () => {
       lenis.destroy();
+      (window as unknown as Record<string, unknown>).__lenis = undefined;
       gsap.ticker.remove(lenis.raf);
     };
   }, []);

@@ -24,12 +24,12 @@ function App() {
       <Navbar />
 
       <main>
-        <HeroSection />
+        <div id="hero"><HeroSection /></div>
         <LogoMarquee />
-        <StatsSection />
-        <WorkFinderSection />
-        <TestimonialsSection />
-        <SocialSection onGoToTop={handleGoToTop} />
+        <div id="stats"><StatsSection /></div>
+        <div id="work"><WorkFinderSection /></div>
+        <div id="achievements"><TestimonialsSection /></div>
+        <div id="contact"><SocialSection onGoToTop={handleGoToTop} /></div>
       </main>
 
       <FooterSection />

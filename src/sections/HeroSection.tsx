@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Check, Circle, Sparkles, Smile, Lightbulb, Download } from 'lucide-react';
+import SwingingCardWrapper from '@/components/SwingingCardWrapper';
 
 /* ═══════════════════════════════════════════════════════════════
  *  Module-level constants — defined once, never re-created
@@ -334,7 +335,7 @@ function IDCardBadge({
           <div className={`text-center ${mobile ? 'py-4 px-3' : 'py-5 px-4'}`} style={{ backgroundColor: '#FDFBF7', borderTop: '1px solid rgba(0,0,0,0.04)' }}>
             <div style={{ padding: mobile ? '12px 16px 10px' : '16px 20px 14px' }}>
               <h1 className={`${mobile ? 'text-4xl' : 'text-5xl'} font-bold mb-1`} style={{ color: '#E8732E', fontFamily: "'Kalam', cursive", lineHeight: 1.1 }}>Arshan</h1>
-              <p className={`${mobile ? 'text-[10px] tracking-[2px]' : 'text-xs tracking-[3px]'} uppercase font-semibold`} style={{ color: '#6B6560' }}>CS Engineer · AI/ML</p>
+              <p className={`${mobile ? 'text-[10px] tracking-[2px]' : 'text-xs tracking-[3px]'} uppercase font-semibold`} style={{ color: '#6B6560' }}>CS Engineer</p>
             </div>
           </div>
 
@@ -418,9 +419,9 @@ export default function HeroSection() {
         master.to(badge, { rotation: 0, skewX: 0, y: 0, duration: 0.6, ease: 'power2.out' });
 
         // Phase 3: Gentle idle breathing
-        gsap.to(badge, { rotation: 1.2, duration: 3.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
-        gsap.to(badge, { y: 5, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
-        gsap.to(badge, { skewX: 0.4, duration: 5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5 });
+        gsap.to(badge, { rotation: 3.6, duration: 3.5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
+        gsap.to(badge, { y: 15, duration: 4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 4.5 });
+        gsap.to(badge, { skewX: 1.2, duration: 5, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 5 });
       });
 
       // ── Desktop widgets stagger in (targets the component inner divs) ──
@@ -476,7 +477,9 @@ export default function HeroSection() {
             <LocationStamp mobile />
           </div>
           <div className="absolute z-[15]" style={{ top: '125px', left: '50%', transform: 'translateX(-50%)' }}>
-            <IDCardBadge badgeRef={mobileBadgeRef} mobile />
+            <SwingingCardWrapper className="!p-0">
+              <IDCardBadge badgeRef={mobileBadgeRef} mobile />
+            </SwingingCardWrapper>
           </div>
           <div ref={mobileFolderWrapRef} className="absolute z-[5]" style={{ bottom: '50px', left: '0px', transform: 'rotate(-3deg)', opacity: 0 }}>
             <FolderGrid mobile />
@@ -508,7 +511,9 @@ export default function HeroSection() {
           <FolderGrid folderRef={folderRef} />
         </div>
         <div className="flex justify-center">
-          <IDCardBadge badgeRef={desktopBadgeRef} />
+          <SwingingCardWrapper>
+            <IDCardBadge badgeRef={desktopBadgeRef} />
+          </SwingingCardWrapper>
         </div>
         <div className="flex flex-col gap-6 items-start">
           <LocationStamp stampRef={stampRef} />
