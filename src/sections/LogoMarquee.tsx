@@ -1,11 +1,5 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
 const logos = [
   {
     name: 'Python',
@@ -98,56 +92,16 @@ const logos = [
 ];
 
 export default function LogoMarquee() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      /* Section fades + slides up with scale */
-      gsap.from(sectionRef.current!, {
-        opacity: 0,
-        y: 50,
-        scale: 0.97,
-        duration: 0.9,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sectionRef.current!,
-          start: 'top 92%',
-          toggleActions: 'play none none none',
-        },
-      });
-
-      /* Logos stagger in with spring bounce */
-      if (trackRef.current) {
-        gsap.from(trackRef.current.children, {
-          opacity: 0,
-          y: 24,
-          scale: 0.88,
-          duration: 0.6,
-          ease: 'back.out(1.6)',
-          stagger: 0.03,
-          scrollTrigger: {
-            trigger: sectionRef.current!,
-            start: 'top 88%',
-            toggleActions: 'play none none none',
-          },
-        });
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
   const allLogos = [...logos, ...logos, ...logos, ...logos];
 
   return (
-    <section ref={sectionRef} className="py-4 md:py-8 overflow-hidden">
+    <section className="py-4 md:py-8 overflow-hidden">
       <div className="relative">
         {/* Fade edges */}
         <div className="absolute left-0 top-0 bottom-0 w-12 md:w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(to right, #F0EBE3, transparent)' }} />
         <div className="absolute right-0 top-0 bottom-0 w-12 md:w-24 z-10 pointer-events-none" style={{ background: 'linear-gradient(to left, #F0EBE3, transparent)' }} />
 
-        <div ref={trackRef} className="flex animate-marquee">
+        <div className="flex animate-marquee">
           {allLogos.map((logo, i) => (
             <div
               key={`${logo.name}-${i}`}

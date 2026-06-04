@@ -114,7 +114,7 @@ function FolderGrid({
           <div className={`${mobile ? 'w-2 h-2' : 'w-2.5 h-2.5'} rounded-full`} style={{ backgroundColor: '#28C840' }} />
         </div>
         <span className={`${mobile ? 'text-[9px]' : 'text-xs'} mx-auto ${mobile ? 'pr-6' : 'pr-10'}`} style={{ color: '#6B6560' }}>
-          arshan&apos;s work
+          arshan's work
         </span>
       </div>
       <div className={mobile ? 'p-2.5' : 'p-3'}>
